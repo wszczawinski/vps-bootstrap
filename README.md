@@ -28,7 +28,7 @@ cp ansible/inventory/hosts.local.yml.example ansible/inventory/hosts.local.yml  
 
 ### 2. Cloudflare (once per server)
 
-API token permissions: Account → Cloudflare Tunnel Edit, Account → Access: Apps and Policies Edit, Zone → DNS Edit.
+API token permissions: Account → Cloudflare Tunnel Edit, Account → Access: Apps and Policies Edit, Zone → DNS Edit, Zone → Zone Settings Edit.
 
 From `terraform/`:
 

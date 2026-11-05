@@ -9,6 +9,19 @@ resource "cloudflare_zero_trust_access_policy" "admin_only" {
   ]
 }
 
+resource "cloudflare_zero_trust_access_policy" "team" {
+  count = length(var.team_emails) > 0 ? 1 : 0
+
+  account_id       = var.account_id
+  name             = "Team"
+  decision         = "allow"
+  session_duration = "24h"
+
+  include = [
+    for email in var.team_emails : { email = { email = email } }
+  ]
+}
+
 resource "cloudflare_zero_trust_access_application" "ssh" {
   account_id       = var.account_id
   name             = "SSH vps1"
@@ -23,6 +36,26 @@ resource "cloudflare_zero_trust_access_application" "ssh" {
   policies = [
     { id = cloudflare_zero_trust_access_policy.admin_only.id, precedence = 1 },
   ]
+}
+
+# One Access app per team hostname. The admin always gets in, even if not in team_emails.
+resource "cloudflare_zero_trust_access_application" "team_app" {
+  for_each = toset(var.team_app_hostnames)
+
+  account_id       = var.account_id
+  name             = "Team ${each.value}"
+  type             = "self_hosted"
+  domain           = each.value
+  session_duration = "24h"
+
+  destinations = [
+    { type = "public", uri = each.value },
+  ]
+
+  policies = concat(
+    [{ id = cloudflare_zero_trust_access_policy.admin_only.id, precedence = 1 }],
+    [for policy in cloudflare_zero_trust_access_policy.team : { id = policy.id, precedence = 2 }],
+  )
 }
 
 resource "cloudflare_zero_trust_access_application" "dokploy" {

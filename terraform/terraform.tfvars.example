@@ -3,3 +3,8 @@ zone_id          = "your-zone-id"
 ssh_hostname     = "ssh-vps1.yourdomain.com"
 dokploy_hostname = "dokploy.yourdomain.com"
 admin_email      = "you@example.com"
+
+# Dokploy apps (optional): public, or behind Access for the admin and team_emails
+public_app_hostnames = ["yourdomain.com", "api.yourdomain.com"]
+team_app_hostnames   = ["panel.yourdomain.com"]
+team_emails          = ["teammate@example.com"]
