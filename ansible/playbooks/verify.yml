@@ -99,6 +99,25 @@
         that:
           - not root_keys.stat.exists
 
+    - name: Check whether Dokploy is installed
+      ansible.builtin.stat:
+        path: /etc/dokploy
+      register: dokploy_dir
+
+    - name: Read the firewall rules
+      ansible.builtin.command: iptables -S
+      register: iptables_rules
+      changed_when: false
+      when: dokploy_dir.stat.exists
+
+    # Docker's published ports bypass UFW; only DOCKER-USER keeps them closed.
+    - name: Check Docker ports are blocked from the internet
+      ansible.builtin.assert:
+        that:
+          - "'-A DOCKER-USER -i ' ~ ansible_facts['default_ipv4']['interface'] ~ ' -j DROP' in iptables_rules.stdout_lines"
+          - "'-A FORWARD -j DOCKER-USER' in iptables_rules.stdout_lines"
+      when: dokploy_dir.stat.exists
+
     - name: Check sudo asks the admin user for a password
       ansible.builtin.command: sudo -n true
       become: false
@@ -138,3 +157,12 @@
             port: 22
             state: stopped
             timeout: 15
+
+        - name: Check Docker ports are closed on the public IP
+          ansible.builtin.wait_for:
+            host: "{{ ansible_facts['default_ipv4']['address'] }}"
+            port: "{{ item }}"
+            state: stopped
+            timeout: 15
+          loop: [80, 443, 3000]
+          when: dokploy_dir.stat.exists
