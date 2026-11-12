@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.2.0] - 2026-11-12
+
+### 🚀 Features
+
+- *(ansible)* Install Dokploy with Docker ports blocked from the internet
+- *(terraform)* Route the Dokploy panel through the tunnel behind Access
+- *(terraform)* Route Dokploy apps through the tunnel with team Access and HTTPS settings
+- *(ansible)* Verify Docker ports are blocked when Dokploy is installed
+- *(ansible)* Verify private hostnames require Cloudflare Access
+
+### 📚 Documentation
+
+- *(readme)* Add the Dokploy section
+
 ## [1.1.0] - 2026-11-03
 
 ### 🚀 Features
