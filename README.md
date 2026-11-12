@@ -37,8 +37,10 @@ cp terraform.tfvars.example terraform.tfvars    # fill in
 touch cloudflare.local.env && chmod 600 cloudflare.local.env
 # add one line with an editor: CLOUDFLARE_API_TOKEN=<token>
 set -a; source cloudflare.local.env; set +a
-terraform init && terraform apply               # tunnel, DNS record, Access app
+terraform init && terraform apply               # tunnel, DNS records, Access apps
 ```
+
+`terraform destroy` leaves the zone settings (Always Use HTTPS, minimum TLS 1.2) as they are; change them in the dashboard.
 
 ### 3. Server
 
@@ -76,6 +78,39 @@ ansible-playbook playbooks/verify.yml -K
 ```
 
 Touch the security key when it blinks. unattended-upgrades installs security and cloudflared updates.
+
+## Dokploy (optional)
+
+Adds the Dokploy panel on `dokploy_hostname`, behind Access for the admin only. Apps go through the tunnel to Traefik on `localhost:80`. Docker ports (80, 443, 3000) are blocked from the internet.
+
+### Cloudflare
+
+Set `dokploy_hostname`, `public_app_hostnames`, `team_app_hostnames` and `team_emails` in `terraform.tfvars`, then from `terraform/`:
+
+```bash
+set -a; source cloudflare.local.env; set +a
+terraform apply
+```
+
+Team apps allow the admin and `team_emails`. Each new app hostname needs another apply.
+
+### Server
+
+From `ansible/`, through the tunnel:
+
+```bash
+ansible-playbook playbooks/dokploy.yml -K  # takes a few minutes
+ansible-playbook playbooks/verify.yml -K   # now also checks Docker ports
+```
+
+### Apps
+
+In Dokploy, set each app's domain to the same hostname as in `terraform.tfvars`, the container port to the one the app listens on, and HTTPS off (Cloudflare handles HTTPS).
+
+- Do not use "External Port" for databases; reach them from the Dokploy terminal or from app containers.
+- The install script resets Swarm if run again, so the playbook runs it only once.
+- Error 1043 for a few minutes after creating an Access app is normal.
+- `update.yml` can upgrade `containerd.io`, which restarts all containers. Run it at a quiet time.
 
 ## Reinstall
 
