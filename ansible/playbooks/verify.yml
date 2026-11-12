@@ -166,3 +166,13 @@
             timeout: 15
           loop: [80, 443, 3000]
           when: dokploy_dir.stat.exists
+
+        # Without an Access login, a protected hostname redirects to the Access login page.
+        - name: Check private hostnames require Access
+          ansible.builtin.uri:
+            url: "https://{{ item }}"
+            follow_redirects: none
+            status_code: 302
+          register: access_check
+          failed_when: "'cloudflareaccess.com' not in (access_check.location | default(''))"
+          loop: "{{ lookup('ansible.builtin.pipe', 'terraform -chdir=' ~ playbook_dir ~ '/../../terraform output -json access_hostnames') | from_json }}"
