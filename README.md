@@ -65,7 +65,7 @@ From `ansible/`:
 ansible-playbook playbooks/verify.yml -K
 ```
 
-If it warns that a reboot is required: `sudo reboot` through the tunnel, then run it again.
+If it warns that a reboot is required: `sudo reboot` through the tunnel, then run it again. It reads the hostnames to check from `terraform output`, so run it where the Terraform state is, like `site.yml`.
 
 ## Later runs
 
@@ -85,14 +85,14 @@ Adds the Dokploy panel on `dokploy_hostname`, behind Access for the admin only. 
 
 ### Cloudflare
 
-Set `dokploy_hostname`, `public_app_hostnames`, `team_app_hostnames` and `team_emails` in `terraform.tfvars`, then from `terraform/`:
+Set `dokploy_hostname`, `public_app_hostnames`, `team_app_hostnames`, `admin_app_hostnames` and `team_emails` in `terraform.tfvars`, then from `terraform/`:
 
 ```bash
 set -a; source cloudflare.local.env; set +a
 terraform apply
 ```
 
-Team apps allow the admin and `team_emails`. Each new app hostname needs another apply.
+Team apps allow the admin and `team_emails`; admin apps allow only the admin. Each new app hostname needs another apply.
 
 ### Server
 
@@ -110,6 +110,7 @@ In Dokploy, set each app's domain to the same hostname as in `terraform.tfvars`,
 - Do not use "External Port" for databases; reach them from the Dokploy terminal or from app containers.
 - The install script resets Swarm if run again, so the playbook runs it only once.
 - Error 1043 for a few minutes after creating an Access app is normal.
+- Apps see `http`, not `https` (Traefik replaces `X-Forwarded-Proto`). If an app warns or builds `http` links, set its public URL explicitly (e.g. `PMA_ABSOLUTE_URI` for phpMyAdmin).
 - `update.yml` can upgrade `containerd.io`, which restarts all containers. Run it at a quiet time.
 
 ## Reinstall
