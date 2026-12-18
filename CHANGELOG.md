@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.3.0] - 2026-12-18
+
+### 🚀 Features
+
+- *(terraform)* Admin-only apps and 7-day Access sessions
+
+### 📚 Documentation
+
+- *(readme)* Document admin apps, HTTPS behind Traefik and verify's Terraform dependency
+
 ## [1.2.0] - 2026-11-12
 
 ### 🚀 Features
