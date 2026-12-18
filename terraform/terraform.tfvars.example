@@ -4,7 +4,8 @@ ssh_hostname     = "ssh-vps1.yourdomain.com"
 dokploy_hostname = "dokploy.yourdomain.com"
 admin_email      = "you@example.com"
 
-# Dokploy apps (optional): public, or behind Access for the admin and team_emails
+# Dokploy apps (optional): public, behind Access for the admin and team_emails, or admin only
 public_app_hostnames = ["yourdomain.com", "api.yourdomain.com"]
 team_app_hostnames   = ["panel.yourdomain.com"]
+admin_app_hostnames  = ["db.yourdomain.com"]
 team_emails          = ["teammate@example.com"]

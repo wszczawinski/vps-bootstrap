@@ -23,7 +23,7 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "vps1" {
       ],
       # Dokploy apps go to Traefik, which picks the app by hostname.
       [
-        for hostname in concat(var.public_app_hostnames, var.team_app_hostnames) : {
+        for hostname in concat(var.public_app_hostnames, var.team_app_hostnames, var.admin_app_hostnames) : {
           hostname = hostname
           service  = "http://localhost:80"
         }

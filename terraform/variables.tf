@@ -30,6 +30,12 @@ variable "team_app_hostnames" {
   default     = []
 }
 
+variable "admin_app_hostnames" {
+  description = "Dokploy app hostnames behind Access for the admin only, e.g. [\"db.example.com\"]"
+  type        = list(string)
+  default     = []
+}
+
 variable "team_emails" {
   description = "Emails allowed through Access to the team apps"
   type        = list(string)

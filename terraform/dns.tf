@@ -18,10 +18,13 @@ resource "cloudflare_dns_record" "dokploy" {
 
 # One record per app; the root domain works too (Cloudflare flattens a CNAME at the root).
 resource "cloudflare_dns_record" "app" {
-  for_each = toset(concat(var.public_app_hostnames, var.team_app_hostnames))
+  for_each = toset(concat(var.public_app_hostnames, var.team_app_hostnames, var.admin_app_hostnames))
 
-  # A team app must never go live without its Access app.
-  depends_on = [cloudflare_zero_trust_access_application.team_app]
+  # A private app must never go live without its Access app.
+  depends_on = [
+    cloudflare_zero_trust_access_application.team_app,
+    cloudflare_zero_trust_access_application.admin_app,
+  ]
 
   zone_id = var.zone_id
   name    = each.value

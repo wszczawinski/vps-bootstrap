@@ -6,5 +6,5 @@ output "tunnel_token" {
 
 output "access_hostnames" {
   description = "Hostnames that must require Cloudflare Access"
-  value       = concat([var.ssh_hostname, var.dokploy_hostname], var.team_app_hostnames)
+  value       = concat([var.ssh_hostname, var.dokploy_hostname], var.team_app_hostnames, var.admin_app_hostnames)
 }
